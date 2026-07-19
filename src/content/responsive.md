@@ -296,6 +296,35 @@ heart of modern responsive design: media queries handle the exceptions, not the 
 > leaving gaps. **When NOT to use it:** if you want items to keep a fixed width and *not* stretch when
 > there are few of them, use `auto-fill` (or a fixed track size), not `auto-fit`.
 
+## When you do write a media query: mobile-first
+
+For the breakpoints you *do* need, default to **mobile-first** — base styles target the small screen,
+and `min-width` queries *add* complexity as the viewport grows. Writing `max-width` queries instead
+means starting from the most complex layout and clawing things back, which is harder to reason about and
+loads desktop-weight CSS as the baseline that phones must still parse.
+
+```css
+/* 🔴 desktop-first: the base is the heavy layout; every query undoes it for smaller screens */
+.layout { display: grid; grid-template-columns: 240px 1fr; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+/* 🟢 mobile-first: the base is the simple single column; queries ADD the sidebar when there's room */
+.layout { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 800px) { .layout { grid-template-columns: 240px 1fr; } }
+```
+
+> 🟢 **Best practice** — base styles are the phone layout; `min-width` queries progressively enhance
+> upward. The mental model is additive ("what does more space let me add?") rather than subtractive, and
+> it pairs naturally with the intrinsic-first patterns above. Keep each query *adjacent to the rule set
+> it modifies*, not in a separate breakpoints file, so a component's responsive behaviour reads in one
+> place.
+
+> 🟡 **Optimization** — mobile-first is the right default, not an absolute law. **When it doesn't
+> matter:** an intrinsic layout (`auto-fit` grid, `clamp`, container queries) often needs *no* media
+> query at all — in which case there's no "direction" to pick. And a genuinely desktop-only tool (a
+> data-dense dashboard that isn't used on phones) can reasonably start from its real target. Mobile-first
+> is about managing complexity, not a ritual.
+
 ## Sources
 
 - [Container queries — MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_containment/Container_queries)
